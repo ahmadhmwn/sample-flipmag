@@ -183,7 +183,7 @@ function loadApp() {
 		elevation: 50,
 		acceleration: false,
 		gradients: true,
-		autoCenter: true,
+		autoCenter: false,   // pemusatan ditangani flexbox + centerBook()
 		duration: 1000,
 		pages: 30,
 		when: {
@@ -216,6 +216,8 @@ function loadApp() {
 					}
 				}
 
+				centerBook(view);
+
 				Hash.go('page/' + page).update();
 
 				if (page == 1 || page == pages)
@@ -234,7 +236,7 @@ function loadApp() {
 				else
 					$('.sample-docs .tabs').hide();
 
-				book.turn('center');
+				centerBook(view);
 				updateTabs();
 			},
 
@@ -260,22 +262,22 @@ function loadApp() {
 	$('#slider').slider('option', 'max', numberOfViews(flipbook));
 
 	// ---------- Zoom / fit ----------
-	// Letakkan buku di tengah #book-zoom lewat left/top.
-	// margin-left tetap dikelola turn.js (untuk menggeser sampul depan/belakang).
-	function placeBook(w, h) {
-		var box = $('#book-zoom');
-		flipbook.css({
-			left: Math.round((box.width()  - w) / 2),
-			top:  Math.round((box.height() - h) / 2)
-		});
+	// #book-zoom (flexbox) sudah menengahkan buku secara horizontal & vertikal.
+	// Di sini hanya menggeser buku saat sampul depan/belakang tampil sendirian,
+	// supaya satu halaman itu yang berada di tengah layar.
+	function centerBook(view) {
+		view = view || flipbook.turn('view') || [];
+		var w = flipbook.width(), shift = 0;
+		if (!view[0]) shift = -w / 4;        // sampul depan (halaman 1)
+		else if (!view[1]) shift = w / 4;    // sampul belakang (halaman terakhir)
+		flipbook.css({left: Math.round(shift)});
 	}
 
 	function applyZoom() {
 		var width  = Math.round(baseWidth * zoomLevel);
 		var height = Math.round(baseHeight * zoomLevel);
 		flipbook.turn('size', width, height);
-		placeBook(width, height);
-		flipbook.turn('center');
+		centerBook();
 	}
 
 	function fitToViewport() {
