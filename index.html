@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your E-book</title>
 
-<!-- CSS kustom (selector sudah diberi prefix .page-shell agar menang atas docs.css) -->
-<link rel="stylesheet" href="files/css/viewer.css">
 
 <script type="text/javascript" src="files/extras/jquery.min.1.7.js"></script>
 <script type="text/javascript" src="files/extras/jquery-ui-1.8.20.custom.min.js"></script>
@@ -40,8 +38,6 @@
 				<div class="sample-docs">
 					<div class="hard cover-front"></div>
 					<div class="hard cover-back"></div>
-					<div class="hard p29"></div>
-					<div class="hard p30"></div>
 				</div>
 			</div>
 
@@ -264,10 +260,21 @@ function loadApp() {
 	$('#slider').slider('option', 'max', numberOfViews(flipbook));
 
 	// ---------- Zoom / fit ----------
+	// Letakkan buku di tengah #book-zoom lewat left/top.
+	// margin-left tetap dikelola turn.js (untuk menggeser sampul depan/belakang).
+	function placeBook(w, h) {
+		var box = $('#book-zoom');
+		flipbook.css({
+			left: Math.round((box.width()  - w) / 2),
+			top:  Math.round((box.height() - h) / 2)
+		});
+	}
+
 	function applyZoom() {
 		var width  = Math.round(baseWidth * zoomLevel);
 		var height = Math.round(baseHeight * zoomLevel);
 		flipbook.turn('size', width, height);
+		placeBook(width, height);
 		flipbook.turn('center');
 	}
 
