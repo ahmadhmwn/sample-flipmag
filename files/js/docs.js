@@ -1,4 +1,4 @@
-/* Flipbook helpers - versi yang sudah diperbaiki */
+/* Flipbook helpers */
 
 // ---------- Konfigurasi (sesuaikan dengan buku Anda) ----------
 var BOOK = {
