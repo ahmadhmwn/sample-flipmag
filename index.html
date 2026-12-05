@@ -1,15 +1,18 @@
 <!doctype html>
-<!--[if lt IE 7 ]> <html lang="en" class="ie6"> <![endif]-->
-<!--[if IE 7 ]>    <html lang="en" class="ie7"> <![endif]-->
-<!--[if IE 8 ]>    <html lang="en" class="ie8"> <![endif]-->
-<!--[if IE 9 ]>    <html lang="en" class="ie9"> <![endif]-->
-<!--[if !IE]><!--> <html lang="en"> <!--<![endif]-->
+<html lang="id">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your E-book</title>
+
+<!-- CSS kustom (selector sudah diberi prefix .page-shell agar menang atas docs.css) -->
+<link rel="stylesheet" href="files/css/viewer.css">
+
 <script type="text/javascript" src="files/extras/jquery.min.1.7.js"></script>
-<script type="text/javascript" src="files//extras/jquery-ui-1.8.20.custom.min.js"></script>
-<script type="text/javascript" src="files//extras/jquery.mousewheel.min.js"></script>
-<script type="text/javascript" src="files//extras/modernizr.2.5.3.min.js"></script>
-<script type="text/javascript" src="files//lib/hash.js"></script>
+<script type="text/javascript" src="files/extras/jquery-ui-1.8.20.custom.min.js"></script>
+<script type="text/javascript" src="files/extras/jquery.mousewheel.min.js"></script>
+<script type="text/javascript" src="files/extras/modernizr.2.5.3.min.js"></script>
+<script type="text/javascript" src="files/lib/hash.js"></script>
 </head>
 
 <body>
@@ -42,6 +45,10 @@
 				</div>
 			</div>
 
+			<div id="slider-bar" class="turnjs-slider">
+				<div id="slider"></div>
+			</div>
+
 			<div class="viewer-controls">
 				<button type="button" class="nav-btn icon-btn home-btn" aria-label="Back to home">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -70,14 +77,9 @@
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
 				</button>
 			</div>
-
-			<div id="slider-bar" class="turnjs-slider">
-				<div id="slider"></div>
-			</div>
 		</div>
 	</main>
 </div>
-
 
 <script type="text/javascript">
 
@@ -85,52 +87,53 @@ function loadApp() {
 
 	var flipbook = $('.sample-docs');
 
-	// Check if the CSS was already loaded
-	
-	if (flipbook.width()==0 || flipbook.height()==0) {
+	// Tunggu sampai CSS terpasang (dengan batas percobaan agar tidak loop selamanya)
+	loadApp._tries = (loadApp._tries || 0) + 1;
+	if ((flipbook.width() == 0 || flipbook.height() == 0) && loadApp._tries < 300) {
 		setTimeout(loadApp, 10);
 		return;
 	}
 
-	// Mousewheel
+	var baseWidth = 942;
+	var baseHeight = 600;
+	var zoomLevel = 1;
+	var fitScale = 1;
 
+	// Mousewheel
 	$('#book-zoom').mousewheel(function(event, delta, deltaX, deltaY) {
 
 		var data = $(this).data(),
 			step = 30,
-			flipbook = $('.sample-docs'),
-			actualPos = $('#slider').slider('value')*step;
+			actualPos = $('#slider').slider('value') * step;
 
-		if (typeof(data.scrollX)==='undefined') {
+		if (typeof(data.scrollX) === 'undefined') {
 			data.scrollX = actualPos;
 			data.scrollPage = flipbook.turn('page');
 		}
 
-		data.scrollX = Math.min($( "#slider" ).slider('option', 'max')*step,
+		data.scrollX = Math.min($("#slider").slider('option', 'max') * step,
 			Math.max(0, data.scrollX + deltaX));
 
-		var actualView = Math.round(data.scrollX/step),
-			page = Math.min(flipbook.turn('pages'), Math.max(1, actualView*2 - 2));
+		var actualView = Math.round(data.scrollX / step),
+			page = Math.min(flipbook.turn('pages'), Math.max(1, actualView * 2 - 2));
 
-		if ($.inArray(data.scrollPage, flipbook.turn('view', page))==-1) {
+		if ($.inArray(data.scrollPage, flipbook.turn('view', page)) == -1) {
 			data.scrollPage = page;
 			flipbook.turn('page', page);
 		}
 
 		if (data.scrollTimer)
-			clearInterval(data.scrollTimer);
-		
-		data.scrollTimer = setTimeout(function(){
+			clearTimeout(data.scrollTimer);
+
+		data.scrollTimer = setTimeout(function() {
 			data.scrollX = undefined;
 			data.scrollPage = undefined;
 			data.scrollTimer = undefined;
 		}, 1000);
-
 	});
 
 	// Slider
-
-	$( "#slider" ).slider({
+	$("#slider").slider({
 		min: 1,
 		max: 100,
 
@@ -152,55 +155,35 @@ function loadApp() {
 		stop: function() {
 			if (window._thumbPreview)
 				_thumbPreview.removeClass('show');
-			
-			$('.sample-docs').turn('page', Math.max(1, $(this).slider('value')*2 - 2));
+
+			flipbook.turn('page', Math.max(1, $(this).slider('value') * 2 - 2));
 		}
 	});
 
-
-	// URIs
-	
+	// URI hash
 	Hash.on('^page\/([0-9]*)$', {
 		yep: function(path, parts) {
 			var page = parts[1];
-
-			if (page!==undefined) {
-				if ($('.sample-docs').turn('is'))
-					$('.sample-docs').turn('page', page);
-			}
-
+			if (page !== undefined && flipbook.turn('is'))
+				flipbook.turn('page', page);
 		},
 		nop: function(path) {
-
-			if ($('.sample-docs').turn('is'))
-				$('.sample-docs').turn('page', 1);
+			if (flipbook.turn('is'))
+				flipbook.turn('page', 1);
 		}
 	});
 
-	// Arrows
-
-	$(document).keydown(function(e){
-
-		var previous = 37, next = 39;
-
-		switch (e.keyCode) {
-			case previous:
-
-				$('.sample-docs').turn('previous');
-
-			break;
-			case next:
-				
-				$('.sample-docs').turn('next');
-
-			break;
-		}
-
+	// Panah keyboard
+	$(document).keydown(function(e) {
+		if ($(e.target).is('input, textarea')) return;   // jangan ganggu input "Page"
+		if (e.keyCode == 37) flipbook.turn('previous');
+		else if (e.keyCode == 39) flipbook.turn('next');
 	});
 
-	// Create the flipbook
-
+	// Buat flipbook
 	flipbook.turn({
+		width: baseWidth,
+		height: baseHeight,
 		elevation: 50,
 		acceleration: false,
 		gradients: true,
@@ -209,117 +192,92 @@ function loadApp() {
 		pages: 30,
 		when: {
 
-		turning: function(e, page, view) {
-			
-			var book = $(this),
-			currentPage = book.turn('page'),
-			pages = book.turn('pages');
-				
-			if (currentPage>3 && currentPage<pages-3) {
-				if (page==1) {
-					book.turn('page', 2).turn('stop').turn('page', page);
-					e.preventDefault();
-					return;
-				} else if (page==pages) {
-					book.turn('page', pages-1).turn('stop').turn('page', page);
-					e.preventDefault();
-					return;
+			turning: function(e, page, view) {
+
+				var book = $(this),
+					currentPage = book.turn('page'),
+					pages = book.turn('pages');
+
+				if (currentPage > 3 && currentPage < pages - 3) {
+					if (page == 1) {
+						book.turn('page', 2).turn('stop').turn('page', page);
+						e.preventDefault();
+						return;
+					} else if (page == pages) {
+						book.turn('page', pages - 1).turn('stop').turn('page', page);
+						e.preventDefault();
+						return;
+					}
+				} else if (page > 3 && page < pages - 3) {
+					if (currentPage == 1) {
+						book.turn('page', 2).turn('stop').turn('page', page);
+						e.preventDefault();
+						return;
+					} else if (currentPage == pages) {
+						book.turn('page', pages - 1).turn('stop').turn('page', page);
+						e.preventDefault();
+						return;
+					}
 				}
-			} else if (page>3 && page<pages-3) {
-				if (currentPage==1) {
-					book.turn('page', 2).turn('stop').turn('page', page);
-					e.preventDefault();
-					return;
-				} else if (currentPage==pages) {
-					book.turn('page', pages-1).turn('stop').turn('page', page);
-					e.preventDefault();
-					return;
-				}
+
+				Hash.go('page/' + page).update();
+
+				if (page == 1 || page == pages)
+					$('.sample-docs .tabs').hide();
+			},
+
+			turned: function(e, page, view) {
+
+				var book = $(this);
+
+				$('#slider').slider('value', getViewNumber(book, page));
+				$('#page-jump').val(page);
+
+				if (page != 1 && page != book.turn('pages'))
+					$('.sample-docs .tabs').fadeIn(500);
+				else
+					$('.sample-docs .tabs').hide();
+
+				book.turn('center');
+				updateTabs();
+			},
+
+			start: function(e, pageObj) {
+				moveBar(true);
+			},
+
+			end: function(e, pageObj) {
+				var book = $(this);
+				setTimeout(function() {
+					$('#slider').slider('value', getViewNumber(book));
+				}, 1);
+				moveBar(false);
+			},
+
+			missing: function(e, pages) {
+				for (var i = 0; i < pages.length; i++)
+					addPage(pages[i], $(this));
 			}
-
-			Hash.go('page/'+page).update();
-
-			if (page==1 || page==pages)
-				$('.sample-docs .tabs').hide();
-			
-
-		},
-
-		turned: function(e, page, view) {
-
-			var book = $(this);
-
-			$('#slider').slider('value', getViewNumber(book, page));
-
-			if (page!=1 && page!=book.turn('pages'))
-				$('.sample-docs .tabs').fadeIn(500);
-			else
-				$('.sample-docs .tabs').hide();
-
-			book.turn('center');
-			updateTabs();
-
-		},
-
-		start: function(e, pageObj) {
-	
-			moveBar(true);
-
-		},
-
-		end: function(e, pageObj) {
-		
-			var book = $(this);
-
-			setTimeout(function() {
-				$('#slider').slider('value', getViewNumber(book));
-			}, 1);
-
-			moveBar(false);
-
-		},
-
-		missing: function (e, pages) {
-
-			for (var i = 0; i < pages.length; i++)
-				addPage(pages[i], $(this));
-
 		}
-	}
-	}). turn('page', 1);
-
+	}).turn('page', 1);
 
 	$('#slider').slider('option', 'max', numberOfViews(flipbook));
 
-	var baseWidth = 942;
-	var baseHeight = 600;
-	var zoomLevel = 1;
-	var fitScale = 1;
-
-	function fitToViewport() {
-		var canvasWidth = $('#canvas').width();
-		var canvasHeight = $('#canvas').height();
-		var availableWidth = canvasWidth - 60;
-		var availableHeight = canvasHeight - 190;
-		fitScale = Math.min(
-			availableWidth / baseWidth,
-			availableHeight / baseHeight
-		);
-		fitScale = Math.max(0.55, Math.min(1, fitScale));
-		zoomLevel = fitScale;
-		applyZoom();
-		return fitScale;
-	}
-
+	// ---------- Zoom / fit ----------
 	function applyZoom() {
-		var width = Math.round(baseWidth * zoomLevel);
+		var width  = Math.round(baseWidth * zoomLevel);
 		var height = Math.round(baseHeight * zoomLevel);
 		flipbook.turn('size', width, height);
-		flipbook.css({
-			marginLeft: 'auto',
-			marginRight: 'auto'
-		});
 		flipbook.turn('center');
+	}
+
+	function fitToViewport() {
+		var availableWidth  = $('#book-zoom').width() - 60;
+		var availableHeight = $('#book-zoom').height() - 40;
+		fitScale = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
+		fitScale = Math.max(0.4, Math.min(1, fitScale));
+		zoomLevel = fitScale;
+		applyZoom();
 	}
 
 	function jumpToPage(value) {
@@ -330,31 +288,14 @@ function loadApp() {
 		$('#page-jump').val(page);
 	}
 
-	$('.nav-btn.home-btn').on('click', function(e) {
-		e.preventDefault();
-		jumpToPage(1);
-	});
-
-	$('.nav-btn.prev').on('click', function(e) {
-		e.preventDefault();
-		$('.sample-docs').turn('previous');
-		$('#page-jump').val($('.sample-docs').turn('page'));
-	});
-
-	$('.nav-btn.next').on('click', function(e) {
-		e.preventDefault();
-		$('.sample-docs').turn('next');
-		$('#page-jump').val($('.sample-docs').turn('page'));
-	});
-
-	$('.nav-btn.fit').on('click', function(e) {
-		e.preventDefault();
-		fitToViewport();
-	});
+	$('.nav-btn.home-btn').on('click', function(e) { e.preventDefault(); jumpToPage(1); });
+	$('.nav-btn.prev').on('click', function(e) { e.preventDefault(); flipbook.turn('previous'); });
+	$('.nav-btn.next').on('click', function(e) { e.preventDefault(); flipbook.turn('next'); });
+	$('.nav-btn.fit').on('click', function(e) { e.preventDefault(); fitToViewport(); });
 
 	$('.nav-btn.zoom-out').on('click', function(e) {
 		e.preventDefault();
-		zoomLevel = Math.max(0.55, Number((zoomLevel - 0.1).toFixed(2)));
+		zoomLevel = Math.max(0.4, Number((zoomLevel - 0.1).toFixed(2)));
 		applyZoom();
 	});
 
@@ -367,18 +308,14 @@ function loadApp() {
 	$('.nav-btn.full').on('click', function(e) {
 		e.preventDefault();
 		if (!document.fullscreenElement) {
-			if (document.documentElement.requestFullscreen) {
+			if (document.documentElement.requestFullscreen)
 				document.documentElement.requestFullscreen();
-			}
 		} else if (document.exitFullscreen) {
 			document.exitFullscreen();
 		}
 	});
 
-	$('.jump-btn').on('click', function(e) {
-		e.preventDefault();
-		jumpToPage($('#page-jump').val());
-	});
+	$('.jump-btn').on('click', function(e) { e.preventDefault(); jumpToPage($('#page-jump').val()); });
 
 	$('#page-jump').on('keydown', function(e) {
 		if (e.key === 'Enter') {
@@ -387,26 +324,14 @@ function loadApp() {
 		}
 	});
 
-	$(window).on('resize', function() {
-		fitToViewport();
-	});
-
-	flipbook.on('turned', function() {
-		$('#page-jump').val(flipbook.turn('page'));
-	});
+	$(window).on('resize', fitToViewport);
+	$(document).on('fullscreenchange', function() { setTimeout(fitToViewport, 100); });
 
 	flipbook.addClass('animated');
 	fitToViewport();
 
-
-	// Show canvas
-
 	$('#canvas').css({visibility: 'visible'});
 }
-
-// Hide canvas
-
-$('#canvas').css({visibility: 'visible'});
 
 yepnope({
 	test: Modernizr.csstransforms,
