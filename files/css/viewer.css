@@ -1,0 +1,235 @@
+/* viewer.css - muat SETELAH docs.css (selector diberi prefix .page-shell agar menang specificity) */
+
+:root {
+	--bg: #14161c;
+	--panel: #1c1f27;
+	--panel-2: #252935;
+	--text: #eef0f5;
+	--muted: #98a0b3;
+	--accent: #d4a24c;
+	--radius: 14px;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg);
+	color: var(--text);
+	font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* ---------- Layout utama ---------- */
+.page-shell {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100vh;
+}
+
+.page-shell .topbar {
+	flex: 0 0 72px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 28px;
+	background: var(--panel);
+	border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.page-shell .brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.page-shell .brand-mark {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--accent);
+	color: #1a1a1a;
+	font-weight: 700;
+	font-size: 20px;
+}
+
+.page-shell .eyebrow {
+	display: block;
+	font-size: 11px;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.page-shell .brand h1 {
+	margin: 2px 0 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.page-shell .status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: var(--panel-2);
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.page-shell .status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #3ddc84;
+}
+
+.page-shell .viewer-panel {
+	flex: 1 1 auto;
+	position: relative;
+	min-height: 0;          /* penting agar flex child tidak meluber */
+}
+
+/* ---------- Canvas & buku ---------- */
+.page-shell #canvas {
+	position: absolute !important;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+	overflow: hidden;
+	background: radial-gradient(ellipse at center, #2a2f3d 0%, var(--bg) 75%);
+}
+
+.page-shell #book-zoom {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 130px;           /* sisakan ruang untuk slider + kontrol */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.page-shell .sample-docs {
+	width: 942px;            /* fallback agar loadApp tidak menunggu selamanya */
+	height: 600px;
+	margin: 0 auto;
+}
+
+.page-shell .sample-docs .hard {
+	background: #3a3f50;
+	color: #fff;
+}
+
+.page-shell .sample-docs .cover-front {
+	background: linear-gradient(135deg, #2b2f3d, #12141a);
+}
+
+/* ---------- Kontrol ---------- */
+.page-shell .viewer-controls {
+	position: absolute;
+	left: 50%;
+	bottom: 20px;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 14px;
+	background: rgba(28, 31, 39, .92);
+	border: 1px solid rgba(255, 255, 255, .08);
+	border-radius: var(--radius);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+	z-index: 20;
+}
+
+.page-shell .nav-btn {
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: var(--panel-2);
+	color: var(--text);
+	cursor: pointer;
+	transition: background .15s, transform .15s;
+}
+
+.page-shell .nav-btn:hover {
+	background: #343a4b;
+	transform: translateY(-1px);
+}
+
+.page-shell .nav-btn svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.page-shell .page-jump-group {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 6px;
+	padding: 0 8px;
+	border-left: 1px solid rgba(255, 255, 255, .1);
+	border-right: 1px solid rgba(255, 255, 255, .1);
+}
+
+.page-shell .page-jump-group label {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.page-shell .page-jump-group input {
+	width: 56px;
+	height: 34px;
+	padding: 0 8px;
+	border: 1px solid rgba(255, 255, 255, .12);
+	border-radius: 8px;
+	background: var(--bg);
+	color: var(--text);
+	text-align: center;
+	font-size: 14px;
+}
+
+.page-shell .jump-btn {
+	height: 34px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--accent);
+	color: #1a1a1a;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* ---------- Slider ---------- */
+.page-shell #slider-bar {
+	position: absolute !important;
+	left: 50%;
+	bottom: 88px !important;
+	transform: translateX(-50%);
+	width: min(520px, 80%);
+	height: 24px;
+	z-index: 15;
+}
+
+.page-shell #slider {
+	margin: 10px 0 0;
+}
+
+@media (max-width: 720px) {
+	.page-shell .topbar { padding: 0 14px; }
+	.page-shell .viewer-controls { flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); }
+}
