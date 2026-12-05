@@ -162,15 +162,15 @@ body {
 }
 
 .animated {
-	-webkit-transition:margin-left 0.2s ease-in-out;
-	-moz-transition:margin-left 0.2s ease-in-out;
-	-o-transition:margin-left 0.2s ease-in-out;
-	-ms-transition:margin-left 0.2s ease-in-out;
-	transition:margin-left 0.2s ease-in-out;
+	-webkit-transition:left 0.2s ease-in-out;
+	-moz-transition:left 0.2s ease-in-out;
+	-o-transition:left 0.2s ease-in-out;
+	-ms-transition:left 0.2s ease-in-out;
+	transition:left 0.2s ease-in-out;
 }
 
 .sample-docs {
-	position: absolute;      /* posisi tengah dihitung lewat JS (placeBook di index.html) */
+	position: relative;      /* dipusatkan oleh flexbox #book-zoom; offset sampul lewat JS (centerBook) */
 	width: min(100%, 942px);
 	height: 100%;
 	min-height: 280px;
